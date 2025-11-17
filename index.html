@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas</title>
+</head>
+<body>
+  <!-- <canvas id="canvas1" width="200" height="100" style="border: 1px solid black;">  </canvas>
+    <canvas id="canvas2" width="200" height="100" style="border: 1px solid black;">  </canvas>
+    <canvas id="canvas3" width="200" height="200" style="border: 1px solid black;">  </canvas>
+    <canvas id="canvas4" width="200" height="200" style="border: 1px solid black;">  </canvas>--> 
+    <canvas id="canvas5" width="500" height="500" style="border: 1px solid black;">  </canvas>
+        <script>
+const bolinha = document.getElementById("canvas5")
+const ctx5 = bolinha.getContext('2d')
+
+// Número de esferas
+const numEsferas = 5
+
+// Array para armazenar as propriedades das esferas
+let esferas = []
+
+// Função para gerar uma cor aleatória em formato RGB
+function corAleatoria() {
+    const r = Math.floor(Math.random() * 256)
+    const g = Math.floor(Math.random() * 256)
+    const b = Math.floor(Math.random() * 256)
+    return `rgb(${r},${g},${b})`
+}
+
+// Criando as esferas
+for (let i = 0; i < numEsferas; i++) {
+    esferas.push({
+        x: Math.random() * bolinha.width,  // posição inicial aleatória
+        y: Math.random() * bolinha.height,
+        vx: 3,  
+        vy: 2,  
+        raio: 20,  
+        cor: corAleatoria()  // cor aleatória para cada esfera
+    })
+}
+
+// Função para verificar colisão entre duas esferas
+function verificarColisao(esfera1, esfera2) {
+    const dx = esfera2.x - esfera1.x
+    const dy = esfera2.y - esfera1.y
+    const distancia = Math.sqrt(dx * dx + dy * dy)
+    
+    // Se a distância entre as esferas for menor que a soma dos raios, há colisão
+    if (distancia < esfera1.raio + esfera2.raio) {
+        // Revertendo as velocidades das esferas ao colidir (simples "efeito de rebote")
+        const tempVx = esfera1.vx
+        const tempVy = esfera1.vy
+        esfera1.vx = esfera2.vx
+        esfera1.vy = esfera2.vy
+        esfera2.vx = tempVx
+        esfera2.vy = tempVy
+    }
+}
+
+function animar() {
+    ctx5.clearRect(0, 0, bolinha.width, bolinha.height)
+
+    // Desenhando todas as esferas
+    for (let i = 0; i < esferas.length; i++) {
+        const esfera = esferas[i]
+        
+        ctx5.beginPath()
+        ctx5.arc(esfera.x, esfera.y, esfera.raio, 0, 2 * Math.PI)
+        ctx5.fillStyle = esfera.cor
+        ctx5.fill()
+
+        // Atualizando a posição da esfera
+        esfera.x += esfera.vx
+        esfera.y += esfera.vy
+
+        // Verificando colisões com as bordas do canvas
+        if (esfera.x + esfera.raio >= bolinha.width || esfera.x - esfera.raio <= 0) {
+            esfera.vx = -esfera.vx
+        }
+        if (esfera.y + esfera.raio >= bolinha.height || esfera.y - esfera.raio <= 0) {
+            esfera.vy = -esfera.vy
+        }
+
+        // Verificando colisões entre todas as esferas
+        for (let j = i + 1; j < esferas.length; j++) {
+            verificarColisao(esfera, esferas[j])
+        }
+    }
+
+    // Chamando a função de animação novamente
+    requestAnimationFrame(animar)
+}
+
+animar()
+
+
+            /*
+            let line = document.getElementById("canvas1")
+            let ctx = line.getContext('2d');
+            ctx.moveTo(0,0)
+            ctx.lineTo(200,100)
+            ctx.stroke()
+
+            let eclipse = document.getElementById("canvas2")
+            let ctx2 = eclipse.getContext('2d');
+            ctx2.beginPath()
+            ctx2.arc(95,50,40,0,2 * Math.PI)
+            ctx2.stroke()
+
+            function draw(){
+                let emoji = document.getElementById("canvas3")
+                if(emoji.getContext){
+                    let ctx3 = emoji.getContext("2d")
+
+                    ctx3.beginPath()
+                    ctx3.arc(75,75,50,0,2 * Math.PI,true)
+                    ctx3.moveTo(110, 75)
+                    ctx3.arc(75,75,35,0,  Math.PI,false)
+                    ctx3.moveTo(65, 65)
+                    ctx3.arc(60,65,5,0,2 * Math.PI,true)
+                    ctx3.moveTo(95, 65)
+                    ctx3.arc(90,65,5,0,2 * Math.PI,true)
+                    ctx3.stroke()
+                }
+            }
+            draw()
+
+            function triangulo(){
+                const tri = document.getElementById('canvas4')
+                const ctx4 = tri.getContext("2d")
+                ctx4.beginPath()
+                ctx4.moveTo(100,50)
+                ctx4.lineTo(50,150)
+                ctx4.lineTo(150,150)
+                ctx4.closePath()
+                ctx4.fillStyle = "blue"
+                ctx4.fill()
+            }
+            triangulo()
+            */
+        </script>
+  
+</body>
+</html>
